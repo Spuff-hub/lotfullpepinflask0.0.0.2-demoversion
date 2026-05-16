@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Поиск — Форум — LotfullPep{% endblock %}
+{% block content %}
+  <h1 class="mb-3 h3">Поиск по форуму</h1>
+  <form method="get" class="mb-4" novalidate>
+    <div class="input-group" style="max-width:500px">
+      {{ form.q(class="form-control", placeholder="Введите запрос...") }}
+      {{ form.submit(class="btn btn-primary") }}
+    </div>
+  </form>
+  {% if form.q.data %}
+    <p class="text-muted">Результатов: {{ pagination.total if pagination else 0 }}</p>
+    {% if threads %}
+      <div class="list-group">
+        {% for t in threads %}
+          <a href="{{ url_for('forum.thread_view', thread_id=t.id) }}"
+             class="list-group-item list-group-item-action">
+            <div class="fw-semibold">{{ t.title }}</div>
+            <div class="text-muted small">{{ t.category.name }} · {{ t.author.name }} · {{ t.created_at.strftime('%d.%m.%Y') }}</div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="alert alert-info">Ничего не найдено.</div>
+    {% endif %}
+  {% endif %}
+{% endblock %}

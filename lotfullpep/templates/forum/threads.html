@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name }} — Форум — LotfullPep{% endblock %}
+{% block content %}
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('forum.categories') }}">Форум</a></li>
+      <li class="breadcrumb-item active">{{ category.name }}</li>
+    </ol>
+  </nav>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0 h3">{{ category.name }}</h1>
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('forum.new_thread', slug=category.slug) }}" class="btn btn-primary btn-sm">+ Новая тема</a>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-sm">Войдите, чтобы создать тему</a>
+    {% endif %}
+  </div>
+  {% if pagination.items %}
+    <div class="list-group mb-3">
+      {% for thread in pagination.items %}
+        <a href="{{ url_for('forum.thread_view', thread_id=thread.id) }}"
+           class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-semibold">
+              {% if thread.is_closed %}<span class="badge bg-secondary me-1">Закрыта</span>{% endif %}
+              {{ thread.title }}
+            </div>
+            <div class="text-muted small">{{ thread.author.name }} · {{ thread.created_at.strftime('%d.%m.%Y') }}</div>
+          </div>
+          <div class="text-end text-muted small">
+            <div>{{ thread.posts.count() }} ответов</div>
+            <div>{{ thread.view_count }} просмотров</div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+    <nav>
+      <ul class="pagination pagination-sm">
+        {% if pagination.has_prev %}
+          <li class="page-item"><a class="page-link" href="?page={{ pagination.prev_num }}">«</a></li>
+        {% endif %}
+        {% for p in pagination.iter_pages() %}
+          {% if p %}
+            <li class="page-item {% if p == pagination.page %}active{% endif %}">
+              <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+            </li>
+          {% endif %}
+        {% endfor %}
+        {% if pagination.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ pagination.next_num }}">»</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% else %}
+    <div class="alert alert-info">Тем пока нет. Будьте первым!</div>
+  {% endif %}
+{% endblock %}

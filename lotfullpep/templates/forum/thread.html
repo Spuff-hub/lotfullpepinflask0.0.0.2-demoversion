@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ thread.title }} — Форум — LotfullPep{% endblock %}
+{% block content %}
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('forum.categories') }}">Форум</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('forum.category_threads', slug=thread.category.slug) }}">{{ thread.category.name }}</a></li>
+      <li class="breadcrumb-item active">{{ thread.title }}</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <h1 class="h3 mb-0">
+      {% if thread.is_closed %}<span class="badge bg-secondary me-2">Закрыта</span>{% endif %}
+      {{ thread.title }}
+    </h1>
+    {% if current_user.is_authenticated and current_user.is_moderator %}
+      <form method="post" action="{{ url_for('forum.toggle_close', thread_id=thread.id) }}" class="ms-2">
+        {{ form.hidden_tag() }}
+        <button type="submit" class="btn btn-sm btn-outline-warning">
+          {{ "Открыть" if thread.is_closed else "Закрыть" }}
+        </button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% for post in posts.items %}
+    <div class="card mb-3" id="post-{{ post.id }}">
+      <div class="card-header d-flex justify-content-between align-items-center py-2">
+        <div>
+          <a href="{{ url_for('forum.public_profile', user_id=post.author_id) }}" class="fw-semibold text-decoration-none">{{ post.author.name }}</a>
+          <span class="text-muted small ms-2">{{ post.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+          {% if post.edited_at %}<span class="text-muted small">(ред. {{ post.edited_at.strftime('%d.%m.%Y %H:%M') }})</span>{% endif %}
+        </div>
+        <div>
+          {% if current_user.is_authenticated %}
+            {% set can_edit = current_user.is_moderator or (post.author_id == current_user.id) %}
+            {% set can_del  = current_user.is_moderator or (post.author_id == current_user.id) %}
+            {% if can_edit %}
+              <a href="{{ url_for('forum.edit_post', post_id=post.id) }}" class="btn btn-sm btn-outline-secondary py-0">Ред.</a>
+            {% endif %}
+            {% if can_del %}
+              <form method="post" action="{{ url_for('forum.delete_post', post_id=post.id) }}" class="d-inline"
+                    onsubmit="return confirm('Удалить сообщение?')">
+                {{ form.hidden_tag() }}
+                <button type="submit" class="btn btn-sm btn-outline-danger py-0">Удалить</button>
+              </form>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+      <div class="card-body">{{ post.body | markdown_safe }}</div>
+    </div>
+  {% endfor %}
+
+  <nav>
+    <ul class="pagination pagination-sm mb-4">
+      {% if posts.has_prev %}<li class="page-item"><a class="page-link" href="?page={{ posts.prev_num }}">«</a></li>{% endif %}
+      {% for p in posts.iter_pages() %}
+        {% if p %}<li class="page-item {% if p == posts.page %}active{% endif %}"><a class="page-link" href="?page={{ p }}">{{ p }}</a></li>{% endif %}
+      {% endfor %}
+      {% if posts.has_next %}<li class="page-item"><a class="page-link" href="?page={{ posts.next_num }}">»</a></li>{% endif %}
+    </ul>
+  </nav>
+
+  {% if current_user.is_authenticated and not thread.is_closed %}
+    <div class="card" id="forum-page" data-preview-url="{{ url_for('forum.preview_md') }}">
+      <div class="card-header">Ответить</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('forum.reply', thread_id=thread.id) }}" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-2">
+            {{ form.body(class="form-control font-monospace" + (" is-invalid" if form.body.errors else ""),
+                         rows="6", id="reply-body", placeholder="Поддерживается Markdown...") }}
+            {% for e in form.body.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="mb-2">
+            <button type="button" id="btn-preview" data-preview-source="#reply-body"
+                    class="btn btn-sm btn-outline-secondary">Предпросмотр</button>
+          </div>
+          <div id="preview-html" class="border rounded p-2 mb-2 bg-light" style="min-height:2rem;display:none"></div>
+          {{ form.submit(class="btn btn-primary") }}
+        </form>
+      </div>
+    </div>
+  {% elif thread.is_closed %}
+    <div class="alert alert-secondary">Тема закрыта для новых ответов.</div>
+  {% else %}
+    <div class="alert alert-info"><a href="{{ url_for('auth.login') }}">Войдите</a>, чтобы ответить.</div>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce() }}">
+  // показываем блок предпросмотра при получении данных
+  (function(){
+    var btn = document.getElementById('btn-preview');
+    var out = document.getElementById('preview-html');
+    if(btn && out){
+      btn.addEventListener('click', function(){
+        out.style.display = 'block';
+      });
+    }
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Новая тема — LotfullPep{% endblock %}
+{% block content %}
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('forum.categories') }}">Форум</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('forum.category_threads', slug=category.slug) }}">{{ category.name }}</a></li>
+      <li class="breadcrumb-item active">Новая тема</li>
+    </ol>
+  </nav>
+  <h1 class="mb-4 h3">Новая тема в «{{ category.name }}»</h1>
+  <div id="forum-page" data-preview-url="{{ url_for('forum.preview_md') }}">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.title.label(class="form-label") }}
+        {{ form.title(class="form-control" + (" is-invalid" if form.title.errors else "")) }}
+        {% for e in form.title.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="mb-2">
+        {{ form.body.label(class="form-label") }}
+        {{ form.body(class="form-control font-monospace" + (" is-invalid" if form.body.errors else ""),
+                     rows="10", id="thread-body", placeholder="Поддерживается Markdown...") }}
+        {% for e in form.body.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="mb-2">
+        <button type="button" id="btn-preview" data-preview-source="#thread-body"
+                class="btn btn-sm btn-outline-secondary">Предпросмотр</button>
+      </div>
+      <div id="preview-html" class="border rounded p-2 mb-3 bg-light" style="min-height:2rem;display:none"></div>
+      {{ form.submit(class="btn btn-primary") }}
+      <a href="{{ url_for('forum.category_threads', slug=category.slug) }}" class="btn btn-outline-secondary ms-2">Отмена</a>
+    </form>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script nonce="{{ csp_nonce() }}">
+  (function(){
+    var btn=document.getElementById('btn-preview');
+    var out=document.getElementById('preview-html');
+    if(btn&&out){ btn.addEventListener('click',function(){ out.style.display='block'; }); }
+  })();
+</script>
+{% endblock %}

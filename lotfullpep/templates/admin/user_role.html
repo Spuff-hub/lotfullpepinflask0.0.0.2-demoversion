@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Роль пользователя — Админка — LotfullPep{% endblock %}
+{% block content %}
+  <h1 class="mb-4 h3">Роль: {{ user.name }}</h1>
+  <div class="col-lg-4">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.role.label(class="form-label") }}
+        {{ form.role(class="form-select") }}
+      </div>
+      {{ form.submit(class="btn btn-primary") }}
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary ms-2">Отмена</a>
+    </form>
+  </div>
+{% endblock %}

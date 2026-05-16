@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ user.name }} — LotfullPep{% endblock %}
+{% block content %}
+  <div class="row">
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-body text-center">
+          {% if user.avatar_path and user.avatar_is_public %}
+            <img src="{{ url_for('auth.avatar_file', user_id=user.id) }}"
+                 class="rounded-circle mb-3" width="100" height="100" style="object-fit:cover" alt="Аватар">
+          {% else %}
+            <div class="rounded-circle bg-secondary d-inline-flex align-items-center justify-content-center mb-3"
+                 style="width:100px;height:100px;font-size:2rem;color:#fff">
+              {{ user.name[0].upper() }}
+            </div>
+          {% endif %}
+          <h3 class="mb-0">{{ user.name }}</h3>
+          <div class="text-muted small">{{ user.role }}</div>
+          <div class="mt-2 text-muted small">На сайте с {{ user.created_at.strftime('%d.%m.%Y') }}</div>
+        </div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Сообщений на форуме</span><strong>{{ post_count }}</strong>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="col-lg-8 mt-3 mt-lg-0">
+      {% if checks_meta %}
+        <h5>Последние проверки PEP8</h5>
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead><tr><th>Дата</th><th>Нарушений</th></tr></thead>
+            <tbody>
+              {% for c in checks_meta %}
+                <tr>
+                  <td>{{ c.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                  <td>
+                    {% if c.issues == 0 %}
+                      <span class="badge bg-success">Чисто</span>
+                    {% else %}
+                      <span class="badge bg-warning text-dark">{{ c.issues }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted">История проверок скрыта или пуста.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

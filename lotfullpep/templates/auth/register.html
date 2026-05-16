@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — LotfullPep{% endblock %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+      <h1 class="mb-4">Регистрация</h1>
+      <form method="post" autocomplete="off" novalidate>
+        {{ form.hidden_tag() }}
+        {% for field in [form.email, form.name, form.password, form.password2] %}
+          <div class="mb-3">
+            {{ field.label(class="form-label") }}
+            {{ field(class="form-control" + (" is-invalid" if field.errors else "")) }}
+            {% for e in field.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        <div class="text-muted small mb-3">Пароль: минимум 10 символов.</div>
+        {{ form.submit(class="btn btn-primary w-100") }}
+      </form>
+      <div class="mt-3 text-center text-muted small">
+        Уже есть аккаунт? <a href="{{ url_for('auth.login') }}">Войти</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

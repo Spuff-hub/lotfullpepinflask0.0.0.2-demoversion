@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}PEP8 — LotfullPep{% endblock %}
+{% block content %}
+  <h1 class="mb-1">Проверка кода на PEP8</h1>
+  <p class="text-muted mb-3">Вставьте Python-код — получите список нарушений стиля.</p>
+
+  <form method="post" autocomplete="off">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+      {{ form.code.label(class="form-label fw-semibold") }}
+      {{ form.code(class="form-control font-monospace", rows="18", spellcheck="false",
+                   placeholder="# вставьте ваш Python-код сюда") }}
+      {% for e in form.code.errors %}
+        <div class="text-danger small mt-1">{{ e }}</div>
+      {% endfor %}
+    </div>
+
+    {% if not current_user.is_authenticated %}
+      <div class="card mb-3 border-secondary" style="max-width:320px">
+        <div class="card-body py-2">
+          <label class="form-label mb-1 fw-semibold">Капча: {{ captcha_question }} = ?</label>
+          {{ form.captcha_answer(class="form-control", style="width:100px") }}
+          {% for e in form.captcha_answer.errors %}
+            <div class="text-danger small mt-1">{{ e }}</div>
+          {% endfor %}
+          <div class="text-muted small mt-1">
+            <a href="{{ url_for('auth.register') }}">Зарегистрируйтесь</a>, чтобы убрать капчу и сохранять историю.
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    {{ form.submit(class="btn btn-primary px-4") }}
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('pep_check.history_list') }}" class="btn btn-outline-secondary ms-2">История</a>
+    {% endif %}
+  </form>
+
+  {% if runner_error %}
+    <hr class="my-4">
+    <div class="alert alert-danger">
+      <strong>⚠️ Ошибка запуска проверки:</strong> {{ runner_error }}
+      <hr class="my-2">
+      <div class="small">
+        Убедитесь что установлен <code>pycodestyle</code>:<br>
+        <code>pip install pycodestyle</code>
+      </div>
+    </div>
+  {% elif result is not none %}
+    <hr class="my-4">
+    <h2 class="h4 mb-3">Результат проверки</h2>
+    {% if violations %}
+      <div class="alert alert-warning py-2 mb-3">
+        Найдено нарушений: <strong>{{ violations|length }}</strong>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th style="width:70px">Строка</th>
+              <th style="width:80px">Колонка</th>
+              <th style="width:90px">Код</th>
+              <th>Описание</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for v in violations %}
+              <tr>
+                <td class="text-center">{{ v.line }}</td>
+                <td class="text-center">{{ v.column }}</td>
+                <td><code>{{ v.code }}</code></td>
+                <td>{{ v.message }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="alert alert-success">✅ Нарушений не найдено — код соответствует PEP8!</div>
+    {% endif %}
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}О проекте — LotfullPep{% endblock %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <h1 class="mb-4">О проекте LotfullPep</h1>
+      <p class="lead">LotfullPep — учебный веб-сервис для проверки Python-кода на соответствие стандарту <strong>PEP8</strong>.</p>
+      <hr>
+      <h5>Что умеет сервис</h5>
+      <ul>
+        <li>Проверяет код через <code>pycodestyle</code> — официальный линтер PEP8.</li>
+        <li>Показывает список нарушений с номером строки, колонки и описанием.</li>
+        <li>Сохраняет историю проверок для авторизованных пользователей (с шифрованием кода).</li>
+        <li>Форум для обсуждения вопросов стиля Python с поддержкой Markdown.</li>
+      </ul>
+      <h5>Технологии</h5>
+      <ul>
+        <li><strong>Backend:</strong> Flask, SQLAlchemy, Flask-Login, Flask-WTF</li>
+        <li><strong>Безопасность:</strong> Talisman (CSP, HSTS), CSRF-защита, rate limiting, Fernet-шифрование</li>
+        <li><strong>Frontend:</strong> Bootstrap 5</li>
+        <li><strong>БД:</strong> SQLite (dev) / PostgreSQL (prod)</li>
+      </ul>
+      <a href="{{ url_for('pep_check.index') }}" class="btn btn-primary">Попробовать проверку PEP8</a>
+    </div>
+  </div>
+{% endblock %}
